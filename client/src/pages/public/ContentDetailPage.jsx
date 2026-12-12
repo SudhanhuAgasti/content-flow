@@ -32,6 +32,7 @@ export const ContentDetailPage = () => {
   const [relatedContent, setRelatedContent] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isBodyExpanded, setIsBodyExpanded] = useState(false);
 
   useEffect(() => {
     const fetchArticle = async () => {
@@ -227,20 +228,51 @@ export const ContentDetailPage = () => {
         />
       </div>
 
-      {/* Main Body Prose Content */}
-      <div className="prose prose-invert max-w-none space-y-6 text-obsidian-200 text-base md:text-lg leading-relaxed font-normal">
-        {/* Render formatted HTML or paragraph blocks */}
-        {content.content.startsWith('<') ? (
-          <div
-            className="prose-content leading-loose"
-            dangerouslySetInnerHTML={{ __html: content.content }}
-          />
-        ) : (
-          content.content.split('\n\n').map((paragraph, idx) => (
-            <p key={idx} className="leading-relaxed">
-              {paragraph}
-            </p>
-          ))
+      {/* Main Body Prose Content inside a Sleek Editorial Box with Truncation */}
+      <div className="relative rounded-3xl bg-obsidian-900/60 border border-obsidian-800/90 p-6 sm:p-8 md:p-10 shadow-surface-card backdrop-blur-sm overflow-hidden">
+        <div
+          className={`prose prose-invert max-w-none space-y-6 text-obsidian-200 text-base md:text-lg leading-relaxed font-normal transition-all duration-300 ${
+            !isBodyExpanded ? 'max-h-[340px] overflow-hidden' : ''
+          }`}
+        >
+          {/* Render formatted HTML or paragraph blocks */}
+          {content.content.startsWith('<') ? (
+            <div
+              className="prose-content leading-loose"
+              dangerouslySetInnerHTML={{ __html: content.content }}
+            />
+          ) : (
+            content.content.split('\n\n').map((paragraph, idx) => (
+              <p key={idx} className="leading-relaxed">
+                {paragraph}
+              </p>
+            ))
+          )}
+        </div>
+
+        {/* Gradient Fade & Expand/Collapse Toggle */}
+        {!isBodyExpanded && (
+          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-obsidian-950 via-obsidian-950/85 to-transparent flex items-end justify-center pb-6 pointer-events-none">
+            <button
+              type="button"
+              onClick={() => setIsBodyExpanded(true)}
+              className="pointer-events-auto px-5 py-2.5 rounded-xl bg-emperor-500 hover:bg-emperor-400 text-obsidian-950 text-xs font-bold uppercase tracking-wider font-mono shadow-lg shadow-emperor-500/25 transition-all active:scale-95"
+            >
+              Read Full Article
+            </button>
+          </div>
+        )}
+
+        {isBodyExpanded && (
+          <div className="mt-8 pt-5 border-t border-obsidian-800/80 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setIsBodyExpanded(false)}
+              className="px-4 py-2 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-750 text-obsidian-300 hover:text-white text-xs font-mono font-semibold transition-colors"
+            >
+              Show Less
+            </button>
+          </div>
         )}
       </div>
 
