@@ -16,16 +16,24 @@ export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    // Retrieve admin along with password hash
-    const admin = await Admin.findOne({ email }).select('+password');
+    // Retrieve admin along with password hash (supports password-only or email+password login)
+    let admin = null;
+    if (email) {
+      admin = await Admin.findOne({ email }).select('+password');
+    } else {
+      admin =
+        (await Admin.findOne({ email: env.ADMIN_EMAIL.toLowerCase() }).select('+password')) ||
+        (await Admin.findOne().select('+password'));
+    }
+
     if (!admin) {
-      throw ApiError.unauthorized('Invalid email or password.');
+      throw ApiError.unauthorized('Invalid password.');
     }
 
     // Verify password hash
     const isMatch = await admin.comparePassword(password);
     if (!isMatch) {
-      throw ApiError.unauthorized('Invalid email or password.');
+      throw ApiError.unauthorized('Invalid password.');
     }
 
     // Generate JWT and set secure HTTP-only cookie

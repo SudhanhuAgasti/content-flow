@@ -5,14 +5,13 @@ import { Modal } from './Modal.jsx';
 import { Input } from './Input.jsx';
 import { Button } from './Button.jsx';
 import { OAuthButtonGroup } from './OAuthButtonGroup.jsx';
-import { Lock, Mail, Eye, EyeOff, Shield, AlertCircle, ArrowRight } from 'lucide-react';
+import { Lock, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
 export const AdminAuthModal = ({ isOpen, onClose }) => {
   const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -26,14 +25,14 @@ export const AdminAuthModal = ({ isOpen, onClose }) => {
     e.preventDefault();
     setErrorMessage('');
 
-    if (!email.trim() || !password) {
-      triggerError('Please enter both admin email and password.');
+    if (!password) {
+      triggerError('Please enter the admin password.');
       return;
     }
 
     try {
       setLoading(true);
-      await login(email.trim(), password);
+      await login(password);
       toast.success('Admin authentication successful! Access granted.');
       onClose();
       navigate('/admin/dashboard');
@@ -48,12 +47,6 @@ export const AdminAuthModal = ({ isOpen, onClose }) => {
     setErrorMessage(msg);
     setShake(true);
     setTimeout(() => setShake(false), 500);
-  };
-
-  const autofillCredentials = () => {
-    setEmail('admin@contentflow.com');
-    setPassword('Admin@SecurePass2026!');
-    setErrorMessage('');
   };
 
   const handleGoogleSuccess = async (credentialResponse) => {
@@ -96,19 +89,6 @@ export const AdminAuthModal = ({ isOpen, onClose }) => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="Admin Email"
-            type="email"
-            placeholder="admin@contentflow.com"
-            icon={Mail}
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              setErrorMessage('');
-            }}
-            required
-          />
-
           <div className="relative">
             <Input
               label="Admin Password"
@@ -170,16 +150,8 @@ export const AdminAuthModal = ({ isOpen, onClose }) => {
           onGoogleError={(err) => triggerError(err)}
         />
 
-        {/* Quick helper button */}
-        <div className="pt-3 border-t border-obsidian-800 flex items-center justify-between text-xs">
-          <button
-            type="button"
-            onClick={autofillCredentials}
-            className="text-emperor-400 hover:text-emperor-300 font-medium transition-colors"
-          >
-            Fill Demo Credentials
-          </button>
-
+        {/* Cancel action */}
+        <div className="pt-3 border-t border-obsidian-800 flex items-center justify-end text-xs">
           <button
             type="button"
             onClick={onClose}

@@ -30,8 +30,8 @@ export const AuthProvider = ({ children }) => {
   }, [checkAuth]);
 
   // Log in administrator
-  const login = async (email, password) => {
-    const res = await authService.login(email, password);
+  const login = async (emailOrPassword, maybePassword) => {
+    const res = await authService.login(emailOrPassword, maybePassword);
     if (res.success && res.data?.admin) {
       setAdmin(res.data.admin);
       return res.data.admin;

@@ -2,10 +2,14 @@ import { api } from './api.js';
 
 export const authService = {
   /**
-   * Log in administrator with email and password
+   * Log in administrator with password (or optional email + password)
    */
-  login: async (email, password) => {
-    return api.post('/auth/login', { email, password });
+  login: async (emailOrPassword, maybePassword) => {
+    const payload =
+      maybePassword !== undefined
+        ? { email: emailOrPassword, password: maybePassword }
+        : { password: emailOrPassword };
+    return api.post('/auth/login', payload);
   },
 
   /**

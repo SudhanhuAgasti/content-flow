@@ -8,14 +8,10 @@ import { BrandLogo } from '../../components/common/BrandLogo.jsx';
 import { Input } from '../../components/common/Input.jsx';
 import { Button } from '../../components/common/Button.jsx';
 import { OAuthButtonGroup } from '../../components/common/OAuthButtonGroup.jsx';
-import { Lock, Mail, Eye, EyeOff, ShieldCheck, KeyRound, ArrowRight } from 'lucide-react';
+import { Lock, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
 const loginSchema = z.object({
-  email: z
-    .string()
-    .min(1, 'Email is required')
-    .email('Please enter a valid email address'),
   password: z
     .string()
     .min(6, 'Password must be at least 6 characters long'),
@@ -34,12 +30,10 @@ export const AdminLoginPage = () => {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: '',
       password: '',
     },
   });
@@ -51,20 +45,14 @@ export const AdminLoginPage = () => {
   const onSubmit = async (data) => {
     try {
       setLoading(true);
-      await login(data.email, data.password);
+      await login(data.password);
       toast.success('Admin authenticated successfully');
       navigate(from, { replace: true });
     } catch (error) {
-      toast.error(error.message || 'Invalid administrator credentials');
+      toast.error(error.message || 'Invalid administrator password');
     } finally {
       setLoading(false);
     }
-  };
-
-  const fillDemoCredentials = () => {
-    setValue('email', 'admin@contentflow.com');
-    setValue('password', 'Admin@SecurePass2026!');
-    toast.info('Seeded admin credentials populated');
   };
 
   const handleGoogleSuccess = async (credentialResponse) => {
@@ -102,15 +90,6 @@ export const AdminLoginPage = () => {
         {/* Login Card */}
         <div className="bg-obsidian-900 border border-obsidian-800 rounded-3xl p-8 shadow-surface-card backdrop-blur-xl">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            <Input
-              label="Admin Email Address"
-              type="email"
-              placeholder="admin@contentflow.com"
-              icon={Mail}
-              error={errors.email?.message}
-              {...register('email')}
-            />
-
             <div className="relative">
               <Input
                 label="Master Password"
@@ -169,18 +148,6 @@ export const AdminLoginPage = () => {
             }}
             onGoogleError={(err) => toast.error(err)}
           />
-
-          {/* Quick Demo Helper */}
-          <div className="mt-8 pt-6 border-t border-obsidian-800 text-center">
-            <button
-              type="button"
-              onClick={fillDemoCredentials}
-              className="inline-flex items-center gap-2 text-xs font-medium text-emperor-400 hover:text-emperor-300 transition-colors p-2 rounded-lg hover:bg-obsidian-850 border border-transparent hover:border-obsidian-750 cursor-pointer"
-            >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Use Seeded Admin Credentials</span>
-            </button>
-          </div>
         </div>
 
         {/* Security Notice */}
