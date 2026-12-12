@@ -7,8 +7,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { BrandLogo } from '../../components/common/BrandLogo.jsx';
 import { Input } from '../../components/common/Input.jsx';
 import { Button } from '../../components/common/Button.jsx';
-import { OAuthButtonGroup } from '../../components/common/OAuthButtonGroup.jsx';
-import { Lock, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Lock, Eye, EyeOff, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 const loginSchema = z.object({
@@ -18,12 +17,11 @@ const loginSchema = z.object({
 });
 
 export const AdminLoginPage = () => {
-  const { login, loginWithGoogle, isAuthenticated } = useAuth();
+  const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
 
   const from = location.state?.from?.pathname || '/admin/dashboard';
 
@@ -55,23 +53,6 @@ export const AdminLoginPage = () => {
     }
   };
 
-  const handleGoogleSuccess = async (credentialResponse) => {
-    try {
-      setGoogleLoading(true);
-      await loginWithGoogle(credentialResponse.credential);
-      toast.success('Admin authenticated via Google OAuth');
-      navigate(from, { replace: true });
-    } catch (error) {
-      toast.error(error.message || 'Google OAuth authentication failed');
-    } finally {
-      setGoogleLoading(false);
-    }
-  };
-
-  const handleGoogleError = () => {
-    toast.error('Google Sign-In was cancelled or failed to initialize');
-  };
-
   return (
     <div
       className="min-h-screen bg-obsidian-950 flex items-center justify-center p-6 relative overflow-hidden"
@@ -87,8 +68,20 @@ export const AdminLoginPage = () => {
           <BrandLogo size="lg" to="/admin/login" subtitle="Administrator Authentication" />
         </div>
 
-        {/* Login Card */}
-        <div className="bg-obsidian-900 border border-obsidian-800 rounded-3xl p-8 shadow-surface-card backdrop-blur-xl">
+        {/* Stylish Glassmorphic Login Card */}
+        <div className="relative bg-obsidian-900/90 border border-obsidian-750/80 rounded-3xl p-8 shadow-[0_20px_60px_rgba(0,0,0,0.75)] backdrop-blur-2xl overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emperor-500/70 to-transparent" />
+
+          <div className="flex items-center gap-3 mb-6 pb-4 border-b border-obsidian-800/80">
+            <div className="w-10 h-10 rounded-xl bg-emperor-500/15 border border-emperor-500/30 flex items-center justify-center text-emperor-400 shadow-[0_0_20px_rgba(245,184,0,0.15)]">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-white tracking-tight">Master Vault Access</h2>
+              <p className="text-xs text-obsidian-400">Enter your administrator password to continue</p>
+            </div>
+          </div>
+
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div className="relative">
               <Input
@@ -117,37 +110,12 @@ export const AdminLoginPage = () => {
               variant="primary"
               size="lg"
               loading={loading}
-              className="w-full mt-2"
+              className="w-full mt-2 shadow-[0_8px_25px_rgba(245,184,0,0.25)]"
               icon={ArrowRight}
             >
-              Sign In to Dashboard
+              Unlock Dashboard
             </Button>
           </form>
-
-          {/* Social OAuth Divider */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-obsidian-800" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-obsidian-900 px-3 text-obsidian-400 font-mono tracking-wider">
-                Or continue with OAuth
-              </span>
-            </div>
-          </div>
-
-          {/* Modern OAuth Buttons: Google + GitHub */}
-          <OAuthButtonGroup
-            googleLoading={googleLoading}
-            onGoogleSuccess={(res) => {
-              if (res.credential) {
-                handleGoogleSuccess(res);
-              } else if (res.access_token) {
-                toast.info('Google access token received');
-              }
-            }}
-            onGoogleError={(err) => toast.error(err)}
-          />
         </div>
 
         {/* Security Notice */}
